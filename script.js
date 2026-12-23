@@ -37,27 +37,62 @@ function redraw() {
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   scrollTo(0, 0);
-  if (id === 'picker') pick();
+  if (id === 'picker') place();
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
 
-// Frame wheel: whatever sits in the middle is selected
+// Half-circle wheel: the frame furthest right is selected
 const wheel = $('#wheel');
-frames.forEach(f => {
+const step = 360 / frames.length;
+let angle = 0, startY = null, startAngle = 0, moved = false, timer;
+frames.forEach((f, i) => {
   const c = document.createElement('canvas');
   drawStrip(c, f);
-  c.onclick = () => c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  c.dataset.i = i;
   wheel.append(c);
 });
-function pick() {
-  const mid = wheel.getBoundingClientRect().left + wheel.clientWidth / 2;
-  const dist = el => { const r = el.getBoundingClientRect(); return Math.abs(r.left + r.width / 2 - mid); };
+function place() {
   const items = [...wheel.children];
-  const best = items.reduce((a, b) => dist(b) < dist(a) ? b : a);
-  items.forEach(el => el.classList.toggle('picked', el === best));
-  frame = frames[items.indexOf(best)];
+  const selected = ((Math.round(-angle / step) % frames.length) + frames.length) % frames.length;
+  items.forEach((el, i) => {
+    const t = (i * step + angle) * Math.PI / 180;
+    el.style.left = 12 + 55 * Math.cos(t) + '%';
+    el.style.top = 50 + 40 * Math.sin(t) + '%';
+    el.style.zIndex = Math.round(10 + 5 * Math.cos(t));
+    el.classList.toggle('picked', i === selected);
+  });
+  frame = frames[selected];
 }
-wheel.onscroll = pick;
+const snapWheel = () => { angle = Math.round(angle / step) * step; place(); };
+const roll = dir => { angle = (Math.round(angle / step) + dir) * step; place(); };
+
+wheel.addEventListener('wheel', e => {
+  e.preventDefault();
+  angle -= e.deltaY * .2;
+  place();
+  clearTimeout(timer);
+  timer = setTimeout(snapWheel, 150);
+}, { passive: false });
+wheel.onpointerdown = e => { startY = e.clientY; startAngle = angle; moved = false; };
+addEventListener('pointermove', e => {
+  if (startY === null) return;
+  const dy = e.clientY - startY;
+  if (Math.abs(dy) > 5) moved = true;
+  if (moved) { angle = startAngle + dy * .35; place(); }
+});
+const release = () => { if (startY !== null) { startY = null; snapWheel(); } };
+addEventListener('pointerup', release);
+addEventListener('pointercancel', release);
+wheel.onclick = e => {
+  if (moved || !e.target.dataset.i) return;
+  const target = -e.target.dataset.i * step;
+  angle = target + Math.round((angle - target) / 360) * 360; // shortest way round
+  place();
+};
+wheel.onkeydown = e => {
+  if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); roll(e.key === 'ArrowUp' ? -1 : 1); }
+};
+place();
 
 $('#continue').onclick = async () => {
   try {
@@ -75,7 +110,7 @@ $('#filter').onclick = () => {
   const names = Object.keys(filters);
   filter = names[(names.indexOf(filter) + 1) % names.length];
   $('#video').style.filter = filters[filter];
-  $('#filter span').textContent = 'filter: ' + filter;
+  $('#filter span').textContent = filter === 'none' ? 'Filters' : 'Filters: ' + filter;
 };
 
 // Edit pixels directly so filters also work in Safari
