@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>photo boooth</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="title" class="screen sky active">
+  <img class="deco left" src="images/strips-left.png" alt="">
+  <img class="deco right" src="images/strips-right.png" alt="">
+  <div class="center">
+    <h1>photo<br><em>boooth</em></h1>
+    <p>by Cass</p>
+    <button class="icon" data-go="picker"><img src="images/camera.png" alt=""><span>start</span></button>
+  </div>
+</section>
+
+<section id="picker" class="screen">
+  <div id="wheel"></div>
+  <div>
+    <h2>piickk da <em>frame</em></h2>
+    <p>it’s all up to you now, take ur pick, it’ll be<br>the best decision you make.</p>
+    <button class="icon" id="continue"><img src="images/camera.png" alt=""><span>continue</span></button>
+  </div>
+</section>
+
+<section id="shoot" class="screen sky">
+  <div>
+    <h2>lets start<br><em>shooting</em></h2>
+    <p>click the camera for each photo.</p>
+  </div>
+  <canvas id="preview" class="strip"></canvas>
+  <div class="window">
+    <b>slay.png</b>
+    <div class="view"><video id="video" autoplay playsinline muted></video><div id="count"></div></div>
+  </div>
+  <div>
+    <button class="icon" id="filter"><img src="images/folder-yellow.png" alt=""><span>filter: none</span></button>
+    <button class="icon" id="snap"><img src="images/camera.png" alt=""><span>take photo</span></button>
+  </div>
+</section>
+
+<section id="done" class="screen paper">
+  <div>
+    <h2>youuree <em>doneee</em></h2>
+    <p>did ur pictures turn out good?<br>post and tag me @csprvlmte on IG</p>
+    <button class="icon" id="save"><img src="images/folder-blue.png" alt=""><span>save</span></button>
+    <button class="icon" id="again"><img src="images/camera.png" alt=""><span>take another</span></button>
+  </div>
+  <canvas id="result" class="strip"></canvas>
+</section>
+<script src="script.js"></script>
+</body>
+</html>
