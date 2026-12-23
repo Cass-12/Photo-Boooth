@@ -72,8 +72,9 @@ function redraw() {
 function place() {
   [...wheel.children].forEach((el, i) => {
     const off = mod(i - pos + N / 2) - N / 2, t = off * STEP * Math.PI / 180;
-    el.style.left = 64 + 300 * Math.cos(t) + 'px';
-    el.style.top = 345 + 300 * Math.sin(t) + 'px';
+    const m = isPhone(); // phones: the wheel arcs left to right
+    el.style.left = (m ? 195 + 200 * Math.sin(t) : 64 + 300 * Math.cos(t)) + 'px';
+    el.style.top = (m ? 350 + 200 * (1 - Math.cos(t)) : 345 + 300 * Math.sin(t)) + 'px';
     el.classList.toggle('picked', i === mod(Math.round(pos)));
   });
   frame = frames[mod(Math.round(pos))];
@@ -114,11 +115,12 @@ $('#picker').addEventListener('wheel', e => {
   // a tiny scroll still moves one frame instead of bouncing back
   timer = setTimeout(() => glide(Math.round(pos) === from && Math.abs(pos - from) > .02 ? from + Math.sign(pos - from) : Math.round(pos)), 150);
 }, { passive: false });
-wheel.onpointerdown = e => { stop(); clearTimeout(timer); drag = { y: e.clientY, pos }; moved = false; };
+wheel.onpointerdown = e => { stop(); clearTimeout(timer); drag = { y: isPhone() ? e.clientX : e.clientY, pos }; moved = false; };
 addEventListener('pointermove', e => {
   if (!drag) return;
-  if (Math.abs(e.clientY - drag.y) > 5) moved = true;
-  if (moved) { pos = drag.pos - (e.clientY - drag.y) / 150; place(); }
+  const at = isPhone() ? e.clientX : e.clientY;
+  if (Math.abs(at - drag.y) > 5) moved = true;
+  if (moved) { pos = drag.pos - (at - drag.y) / 150; place(); }
 });
 const release = () => { if (drag) { drag = null; settle(); } };
 addEventListener('pointerup', release); addEventListener('pointercancel', release);
@@ -126,10 +128,15 @@ wheel.onclick = e => { if (!moved && e.target.dataset.i) { glide(pos + mod(e.tar
 wheel.onkeydown = e => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); step(d); } };
 
 // ---- screens ----
+function isPhone() { return innerWidth < 800 && innerHeight > innerWidth; }
 function fit() {
-  const s = $('.screen.active .stage'), h = +s.dataset.h;
+  const m = isPhone();
+  document.body.classList.toggle('phone', m);
+  const s = $('.screen.active .stage'), h = m ? 750 : +s.dataset.h, w = m ? 390 : 1086;
+  place();
+  s.style.width = w + 'px';
   s.style.height = h + 'px';
-  s.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / 1086, innerHeight / h)})`;
+  s.style.transform = `translate(-50%,-50%) scale(${Math.min(innerWidth / w, innerHeight / h)})`;
 }
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
@@ -192,9 +199,30 @@ $('#snap').onclick = async () => {
   }
   busy = $('#snap').disabled = false;
 };
-$('#save').onclick = () => $('#result').toBlob(b => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(b); a.download = 'photobooth.png'; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
+// phones: share sheet (has "Save Image"). Computers: normal download
+$('#save').onclick = async () => {
+  const url = $('#result').toDataURL('image/png');
+  if (!matchMedia('(pointer: coarse)').matches) {
+    const a = document.createElement('a');
+    a.href = url; a.download = 'photobooth.png';
+    document.body.append(a); a.click(); a.remove();
+    return;
+  }
+  const bytes = Uint8Array.from(atob(url.split(',')[1]), c => c.charCodeAt(0));
+  const file = new File([bytes], 'photobooth.png', { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { return await navigator.share({ files: [file] }); }
+    catch (e) { if (e.name === 'AbortError') return; } // person closed the sheet
+  }
+  showSaveImage(url);
+};
+// fallback: a real image they can press and hold
+function showSaveImage(url) {
+  const box = document.createElement('div');
+  box.className = 'saveBox';
+  box.innerHTML = '<p>press and hold the photo to save it</p><img alt="your photo strip"><button>close</button>';
+  box.querySelector('img').src = url;
+  box.querySelector('button').onclick = () => box.remove();
+  document.body.append(box);
+}
 redraw(); place(); fit();

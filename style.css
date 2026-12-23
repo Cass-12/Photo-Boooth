@@ -37,3 +37,29 @@ video{display:block;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)
 .frameBox{position:relative;width:100%;overflow:hidden}
 video{position:absolute;inset:0}
 #wheel canvas.picked{filter:drop-shadow(0 0 6px #ffcc00) drop-shadow(0 0 16px #ffcc00)}
+.saveBox{position:fixed;inset:0;z-index:10;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff}
+.saveBox img{max-height:75%;max-width:80%;-webkit-touch-callout:default}
+.saveBox button{color:#000;background:#fff;border-radius:20px;padding:10px 24px}
+
+/* ---- phone layout (held upright) ---- */
+.art.mob{display:none}.phone .art.mob{display:block}.phone .art.desk{display:none}
+.dash{stroke:#e5606a;stroke-width:1.5;stroke-dasharray:5 3;fill:none}
+.phone #title .deco:nth-of-type(1){left:72px!important;top:75px!important;width:88px!important;height:260px!important}
+.phone #title .deco:nth-of-type(2){left:14px!important;top:45px!important;width:98px!important;height:290px!important}
+.phone #title .deco:nth-of-type(3){left:276px!important;top:55px!important;width:100px!important;height:296px!important}
+.phone #title .deco:nth-of-type(4){left:222px!important;top:85px!important;width:82px!important;height:243px!important}
+.phone #hi{left:161px!important;top:332px!important}
+.phone #start{left:157px!important;top:605px!important;width:76px!important;height:52px!important}
+.phone #continue{left:150px!important;top:590px!important;width:90px!important;height:77px!important}
+.phone #wheel{left:0px!important;top:200px!important;width:390px!important;height:370px!important}
+.phone #wheel canvas{margin-top:-200px}
+.phone .window{left:10px!important;top:192px!important;width:370px!important;transform:none}
+.phone #preview{left:20px!important;top:490px!important;width:80px!important;height:237px!important}
+.phone #filter{left:150px!important;top:520px!important;width:82px!important;height:86px!important}
+.phone #snap{left:260px!important;top:540px!important;width:85px!important;height:60px!important}
+.phone #back{left:8px!important;top:16px!important;width:95px!important;height:30px!important}
+.phone #result{left:66px!important;top:232px!important;width:140px!important;height:414px!important}
+.phone #behind{left:180px!important;top:240px!important;width:140px!important;height:414px!important}
+.phone #save{left:85px!important;top:655px!important;width:88px!important;height:90px!important}
+.phone #again{left:215px!important;top:660px!important;width:100px!important;height:82px!important}
+.phone #snap img{width:100%}
