@@ -1,8 +1,7 @@
 const $ = s => document.querySelector(s);
 // wheel order: black starts in the selected spot, like the mockup
 const frames = [['black','#000'],['orange','#e5b073'],['green','#737d60'],['white','#f3f2ec'],['blue','#aaccee'],['pink','#ffd1dc']].map(([name,color]) => {
-  const white = name === 'white';
-  const f = { name, color, shots: white ? 3 : 4, h: white ? 1838 : 1775, x: white ? 60 : 35, w: white ? 480 : 530, ph: white ? 546 : 345, gap: white ? 40 : 30 };
+  const f = { name, color, shots: 4, h: 1775, x: 35, w: 530, ph: 345, gap: 30 };
   f.img = new Image(); f.img.onload = () => redraw(); f.img.src = `images/frame-${name}.png`;
   return f;
 });
@@ -27,18 +26,37 @@ function scenery(c, x, y, w, h) {
   c.restore();
 }
 
+// fill a window without stretching the picture
+function cover(c, img, x, y, w, h) {
+  const iw = img.naturalWidth ?? img.width, ih = img.naturalHeight ?? img.height;
+  const s = Math.max(w / iw, h / ih), sw = w / s, sh = h / s;
+  c.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
+}
+
 function draw(canvas, f, shots = [], empty = 'scene') {
   canvas.width = 600; canvas.height = f.h;
   const c = canvas.getContext('2d');
   c.fillStyle = f.color; c.fillRect(0, 0, 600, f.h);
   for (let i = 0; i < f.shots; i++) {
     const y = f.x + i * (f.ph + f.gap);
-    if (shots[i]) c.drawImage(shots[i], f.x, y, f.w, f.ph);
+    const s = shots[i];
+    if (s && (s.naturalWidth ?? s.width)) cover(c, s, f.x, y, f.w, f.ph);
     else if (empty === 'scene') scenery(c, f.x, y, f.w, f.ph);
     else { c.fillStyle = '#fff'; c.fillRect(f.x, y, f.w, f.ph); }
   }
   if (f.img.complete && f.img.naturalWidth) c.drawImage(f.img, 0, 0, 600, f.h);
 }
+
+// ---- your photos on the title screen ----
+// order matches the canvases in index.html
+const titlePhotos = ['left-back', 'left-front', 'right-back', 'right-front'].map(strip =>
+  [1, 2, 3, 4].map(n => {
+    const img = new Image();
+    img.onload = () => redraw();
+    img.onerror = () => { img.onerror = null; img.src = `images/${strip}-${n}.png`; };
+    img.src = `images/${strip}-${n}.jpg`;
+    return img;
+  }));
 
 // ---- circular wheel ----
 const wheel = $('#wheel'), STEP = 48, N = frames.length;
@@ -48,7 +66,8 @@ frames.forEach((f, i) => { const c = document.createElement('canvas'); c.dataset
 function redraw() {
   if (!wheel.children.length) return;
   [...wheel.children].forEach((c, i) => draw(c, frames[i], [], 'blank'));
-  document.querySelectorAll('.deco').forEach(c => draw(c, whiteFrame));
+  document.querySelectorAll('#title .deco').forEach((c, i) => draw(c, whiteFrame, titlePhotos[i]));
+  if (!photos.length) draw($('#behind'), whiteFrame);
 }
 function place() {
   [...wheel.children].forEach((el, i) => {
@@ -137,6 +156,7 @@ $('#snap').onclick = async () => {
     await wait(1200);
     stream.getTracks().forEach(t => t.stop());
     draw($('#result'), frame, photos);
+    draw($('#behind'), frame, photos);
     show('done');
   }
   busy = $('#snap').disabled = false;
