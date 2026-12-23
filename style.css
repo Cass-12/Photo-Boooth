@@ -20,7 +20,7 @@ button span{display:block;white-space:nowrap}
 .deco{transition:translate .2s}
 #wheel{position:absolute;left:0;top:0;width:520px;height:655px;touch-action:none;cursor:grab}
 #wheel canvas{width:88px;transform:translate(-50%,-50%);cursor:pointer}
-#wheel canvas.picked{filter:drop-shadow(0 4px 9px #0006);width:96px}
+#wheel canvas.picked{filter:drop-shadow(0 0 6px #ffe84d) drop-shadow(0 0 16px #ffe84d)}
 .window{background:#dbd9dd;border-radius:10px;padding:11px 13px;font-size:15px}
 .view{position:relative;margin-top:8px;display:grid;place-items:center}
 .frameBox{width:100%;background:#000}
