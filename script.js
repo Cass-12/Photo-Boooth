@@ -78,12 +78,43 @@ function place() {
   });
   frame = frames[mod(Math.round(pos))];
 }
-const settle = () => { pos = Math.round(pos); place(); };
+// glide to a frame instead of jumping
+let anim, target = 0;
+function glide(to) {
+  cancelAnimationFrame(anim);
+  target = to;
+  const from = pos, start = performance.now(), ms = Math.min(900, 300 + Math.abs(to - from) * 150);
+  const tick = now => {
+    const t = Math.min(1, Math.max(0, (now - start) / ms));
+    pos = from + (to - from) * (1 - Math.pow(1 - t, 3));
+    place();
+    anim = t < 1 ? requestAnimationFrame(tick) : null;
+  };
+  anim = requestAnimationFrame(tick);
+}
+const stop = () => { cancelAnimationFrame(anim); anim = null; };
+const settle = () => glide(Math.round(pos));
+const step = d => glide((anim ? target : Math.round(pos)) + d);
+
+// mouse wheel: one notch = one frame. Trackpad: follows your fingers
+let last = 0, mouse = false, from = 0;
 $('#picker').addEventListener('wheel', e => {
-  e.preventDefault(); pos += Math.max(-60, Math.min(60, e.deltaY)) / 120; place();
-  clearTimeout(timer); timer = setTimeout(settle, 150);
+  e.preventDefault();
+  if (!e.deltaY) return;
+  const fresh = e.timeStamp - last > 250;
+  if (fresh) mouse = e.deltaMode !== 0 || Math.abs(e.deltaY) >= 40;
+  else if (mouse && e.timeStamp - last < 40) return;
+  last = e.timeStamp;
+  if (mouse) return step(Math.sign(e.deltaY));
+  if (fresh) from = Math.round(pos);
+  stop();
+  pos += Math.max(-60, Math.min(60, e.deltaY)) / 120;
+  place();
+  clearTimeout(timer);
+  // a tiny scroll still moves one frame instead of bouncing back
+  timer = setTimeout(() => glide(Math.round(pos) === from && Math.abs(pos - from) > .02 ? from + Math.sign(pos - from) : Math.round(pos)), 150);
 }, { passive: false });
-wheel.onpointerdown = e => { drag = { y: e.clientY, pos }; moved = false; };
+wheel.onpointerdown = e => { stop(); clearTimeout(timer); drag = { y: e.clientY, pos }; moved = false; };
 addEventListener('pointermove', e => {
   if (!drag) return;
   if (Math.abs(e.clientY - drag.y) > 5) moved = true;
@@ -91,8 +122,8 @@ addEventListener('pointermove', e => {
 });
 const release = () => { if (drag) { drag = null; settle(); } };
 addEventListener('pointerup', release); addEventListener('pointercancel', release);
-wheel.onclick = e => { if (!moved && e.target.dataset.i) { pos += mod(e.target.dataset.i - pos + N / 2) - N / 2; settle(); } };
-wheel.onkeydown = e => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); pos += d; settle(); } };
+wheel.onclick = e => { if (!moved && e.target.dataset.i) { glide(pos + mod(e.target.dataset.i - pos + N / 2) - N / 2); } };
+wheel.onkeydown = e => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (d) { e.preventDefault(); step(d); } };
 
 // ---- screens ----
 function fit() {
