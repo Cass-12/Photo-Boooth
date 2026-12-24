@@ -1,11 +1,13 @@
 const $ = s => document.querySelector(s);
 // wheel order: black starts in the selected spot, like the mockup
-const frames = [['black','#000'],['orange','#e5b073'],['green','#737d60'],['white','#f3f2ec'],['blue','#aaccee'],['pink','#ffd1dc']].map(([name,color]) => {
-  const f = { name, color, shots: 4, h: 1775, x: 35, w: 530, ph: 345, gap: 30 };
+const frames = [['black','#2d2d2d'],['yellow','#fdd7a8'],['green','#a4ae6f'],['white','#f0f3f9'],['blue','#aaccee'],['red','#b42337']].map(([name,color]) => {
+  const f = { name, color, shots: 4, h: 1775, x: 35, w: 534, ph: 345, gap: 30 };
   f.img = new Image(); f.img.onload = () => redraw(); f.img.src = `images/frame-${name}.png`;
   return f;
 });
 const whiteFrame = frames[3];
+// title screen strips stay plain, without the frame design
+const titleFrame = { ...whiteFrame, color: '#f3f2ec', img: new Image() };
 let frame = frames[0], photos = [], stream, busy = false, filter = 'none';
 const filters = { none: 'none', bw: 'grayscale(1)', sepia: 'sepia(1)', bright: 'brightness(1.2)' };
 
@@ -66,7 +68,7 @@ frames.forEach((f, i) => { const c = document.createElement('canvas'); c.dataset
 function redraw() {
   if (!wheel.children.length) return;
   [...wheel.children].forEach((c, i) => draw(c, frames[i], [], 'blank'));
-  document.querySelectorAll('#title .deco').forEach((c, i) => draw(c, whiteFrame, titlePhotos[i]));
+  document.querySelectorAll('#title .deco').forEach((c, i) => draw(c, titleFrame, titlePhotos[i]));
   if (!photos.length) draw($('#behind'), whiteFrame);
 }
 function place() {
